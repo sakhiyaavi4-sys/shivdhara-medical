@@ -347,6 +347,12 @@ export default function OwnerPanel() {
   // ── Sidebar State ──
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+  // ── GSTR Report Filter States (kept top-level to obey Rules of Hooks) ──
+  const [gstr1Month, setGstr1Month] = useState(() => String(new Date().getMonth()));
+  const [gstr1Year, setGstr1Year] = useState(() => String(new Date().getFullYear()));
+  const [gstr3bMonth, setGstr3bMonth] = useState(() => String(new Date().getMonth()));
+  const [gstr3bYear, setGstr3bYear] = useState(() => String(new Date().getFullYear()));
+
   // ── Search Dropdowns ──
   const [salesBillSearchDropdown, setSalesBillSearchDropdown] = useState(false);
   const [salesBillSearchHighlight, setSalesBillSearchHighlight] = useState(0);
@@ -1247,7 +1253,7 @@ export default function OwnerPanel() {
                 const salesLast7 = [0, 1, 2, 3, 4, 5, 6].map(d => {
                   const dt = new Date(); dt.setDate(dt.getDate() - d);
                   const ds = dt.toISOString().slice(0, 10);
-                  return salesBills.filter(b => !b.isReturn && b.date && b.date.startsWith(ds)).reduce((s, b) => s + num(b.netAmount), 0);
+                  return salesBills.filter(b => !b.isReturn && b.date && String(b.date).startsWith(ds)).reduce((s, b) => s + num(b.netAmount), 0);
                 }).reverse();
                 const maxSales = Math.max(...salesLast7, 1);
 
@@ -4153,19 +4159,15 @@ export default function OwnerPanel() {
 
                 {/* ─── GSTR-1 ─── */}
                 {reportSubTab === "gstr1" && (() => {
-                  const months = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
-                  const now = new Date();
-                  const [gm, setGm] = React.useState(String(now.getMonth()));
-                  const [gy, setGy] = React.useState(String(now.getFullYear()));
-                  const data = getGSTR1(gm, gy);
+                  const data = getGSTR1(gstr1Month, gstr1Year);
                   return (
                     <div>
                       <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "14px", flexWrap: "wrap" }}>
                         <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "800" }}>📑 GSTR-1 — HSN Wise Sales Summary</h3>
-                        <select value={gm} onChange={e => setGm(e.target.value)} style={{ ...inp, width: "120px" }}>
+                        <select value={gstr1Month} onChange={e => setGstr1Month(e.target.value)} style={{ ...inp, width: "120px" }}>
                           {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m, i) => <option key={i} value={String(i)}>{m}</option>)}
                         </select>
-                        <select value={gy} onChange={e => setGy(e.target.value)} style={{ ...inp, width: "90px" }}>
+                        <select value={gstr1Year} onChange={e => setGstr1Year(e.target.value)} style={{ ...inp, width: "90px" }}>
                           {[2023, 2024, 2025, 2026].map(y => <option key={y} value={String(y)}>{y}</option>)}
                         </select>
                         <span style={{ fontSize: "12px", color: "#64748b" }}>Bills: {data.billCount}</span>
@@ -4214,19 +4216,16 @@ export default function OwnerPanel() {
 
                 {/* ─── GSTR-3B ─── */}
                 {reportSubTab === "gstr3b" && (() => {
-                  const now = new Date();
-                  const [gm, setGm] = React.useState(String(now.getMonth()));
-                  const [gy, setGy] = React.useState(String(now.getFullYear()));
-                  const data = getGSTR3B(gm, gy);
+                  const data = getGSTR3B(gstr3bMonth, gstr3bYear);
                   const netPayable = Math.max(0, data.outputTax - data.inputTax);
                   return (
                     <div>
                       <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "14px", flexWrap: "wrap" }}>
                         <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "800" }}>📑 GSTR-3B — Tax Summary</h3>
-                        <select value={gm} onChange={e => setGm(e.target.value)} style={{ ...inp, width: "120px" }}>
+                        <select value={gstr3bMonth} onChange={e => setGstr3bMonth(e.target.value)} style={{ ...inp, width: "120px" }}>
                           {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m, i) => <option key={i} value={String(i)}>{m}</option>)}
                         </select>
-                        <select value={gy} onChange={e => setGy(e.target.value)} style={{ ...inp, width: "90px" }}>
+                        <select value={gstr3bYear} onChange={e => setGstr3bYear(e.target.value)} style={{ ...inp, width: "90px" }}>
                           {[2023, 2024, 2025, 2026].map(y => <option key={y} value={String(y)}>{y}</option>)}
                         </select>
                       </div>
@@ -4724,12 +4723,14 @@ export default function OwnerPanel() {
                 {/* ─── DAILY SUMMARY ─── */}
                 {reportSubTab === "daily" && (() => {
                   const dailyMap = {};
-                  salesBills.filter(b => !b.isReturn).forEach(b => {
-                    const d = new Date(b.date).toLocaleDateString("en-IN");
-                    if (!dailyMap[d]) dailyMap[d] = { date: d, bills: 0, amount: 0, dateObj: new Date(b.date) };
+                  salesBills.filter(b => !b.isReturn && b.date).forEach(b => {
+                    const dt = new Date(b.date);
+                    if (isNaN(dt.getTime())) return;
+                    const d = dt.toLocaleDateString("en-IN");
+                    if (!dailyMap[d]) dailyMap[d] = { date: d, bills: 0, amount: 0, dateObj: dt };
                     dailyMap[d].bills += 1; dailyMap[d].amount += num(b.netAmount);
                   });
-                  const rows = Object.values(dailyMap).sort((a, b) => b.dateObj - a.dateObj);
+                  const rows = Object.values(dailyMap).sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime());
                   return (
                     <div style={{ background: "white", borderRadius: "8px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
                       <div style={{ padding: "12px 16px", background: "#f8fafc", borderBottom: "1px solid #e2e8f0", fontWeight: "700", fontSize: "14px" }}>📅 Daily Sales Summary</div>
@@ -6111,15 +6112,15 @@ export default function OwnerPanel() {
                     }} style={{ padding: "10px", background: "#e2e8f0", border: "none", borderRadius: "8px", color: "#334155", fontWeight: "600", cursor: "pointer" }}>New User</button>
 
                     <button onClick={() => {
-                      if (!umForm.loginId.trim()) { showToast("Login ID required!", "error"); return; }
+                      if (!(umForm.loginId || "").trim()) { showToast("Login ID required!", "error"); return; }
                       if (!umEditId && umForm.password !== umForm.rePassword) { showToast("Passwords do not match!", "error"); return; }
 
                       let upd;
                       if (umEditId) {
                         upd = appUsers.map(u => u.id === umEditId ? {
                           ...u,
-                          loginId: umForm.loginId.trim(),
-                          fullName: umForm.fullName.trim(),
+                          loginId: (umForm.loginId || "").trim(),
+                          fullName: (umForm.fullName || "").trim(),
                           userType: umForm.userType || "User",
                           description: umForm.description || "",
                           isDefault: !!umForm.isDefault,
@@ -6128,8 +6129,8 @@ export default function OwnerPanel() {
                       } else {
                         const newU = {
                           id: uid(),
-                          loginId: umForm.loginId.trim(),
-                          fullName: umForm.fullName.trim(),
+                          loginId: (umForm.loginId || "").trim(),
+                          fullName: (umForm.fullName || "").trim(),
                           userType: umForm.userType || "User",
                           description: umForm.description || "",
                           isDefault: !!umForm.isDefault,

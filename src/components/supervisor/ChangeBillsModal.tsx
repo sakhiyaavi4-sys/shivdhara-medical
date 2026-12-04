@@ -102,9 +102,9 @@ export default function ChangeBillsModal({ isOpen, onClose }: ChangeBillsModalPr
 
             if (cbSearchQuery.trim()) {
               const q = cbSearchQuery.toLowerCase();
-              const matchNo = b._billNo.toLowerCase().includes(q);
-              const matchCust = b._customerName.toLowerCase().includes(q);
-              const matchDoc = b._doctorName.toLowerCase().includes(q);
+              const matchNo = String(b._billNo || "").toLowerCase().includes(q);
+              const matchCust = String(b._customerName || "").toLowerCase().includes(q);
+              const matchDoc = String(b._doctorName || "").toLowerCase().includes(q);
               const matchMobile = String(b.mobile || b.phone || '').includes(q);
               if (!matchNo && !matchCust && !matchDoc && !matchMobile) return false;
             }

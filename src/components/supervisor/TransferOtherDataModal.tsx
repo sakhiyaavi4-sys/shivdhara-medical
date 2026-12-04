@@ -724,10 +724,10 @@ export default function TransferOtherDataModal({ isOpen, onClose }: TransferOthe
                       const merge = transferOtherMerge === "merge";
 
                       const mergeArr = (existing, incoming) => {
-                        if (!incoming || !incoming.length) return existing || [];
+                        if (!incoming || !incoming.length) return Array.isArray(existing) ? existing : (existing && typeof existing === "object" ? Object.values(existing) : []);
                         if (!merge) return incoming;
-                        const ids = new Set((existing || []).map(e => e.id || e.billNo || e.invoiceNo || e.batchNo || JSON.stringify(e)));
-                        return [...(existing || []), ...incoming.filter(i => !ids.has(i.id || i.billNo || i.invoiceNo || i.batchNo || JSON.stringify(i)))];
+                        const base = Array.isArray(existing) ? existing : (existing && typeof existing === "object" ? Object.values(existing) : []); const ids = new Set(base.map(e => e.id || e.billNo || e.invoiceNo || e.batchNo || JSON.stringify(e)));
+                        return [...(Array.isArray(existing) ? existing : (existing && typeof existing === "object" ? Object.values(existing) : [])), ...incoming.filter(i => !ids.has(i.id || i.billNo || i.invoiceNo || i.batchNo || JSON.stringify(i)))];
                       };
 
                       let imported = [];

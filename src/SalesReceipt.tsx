@@ -711,7 +711,7 @@ export default function SalesReceipt() {
                 }}>
                   {(() => {
                     const q = accountInput.toLowerCase().trim();
-                    const matches = customerList.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+                    const matches = customerList.filter(c => !q || (c.name || "").toLowerCase().includes(q) || String(c.phone || "").includes(q));
 
                     if (matches.length === 0) {
                       return <div style={{ padding: "8px 12px", fontSize: "11px", color: "#64748b" }}>No accounts found (You can type custom account)</div>;

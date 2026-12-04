@@ -570,7 +570,7 @@ export default function BankEntry() {
       String(v.vchNo || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()) ||
       String(v.bankName || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()) ||
       String(v.date || "").includes(overviewSearchQuery) ||
-      (v.rows || []).some((r: any) => r.accountName.toLowerCase().includes(overviewSearchQuery.toLowerCase()))
+      (v.rows || []).some((r: any) => (r.accountName || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()))
     ) : bankVouchers).slice(0, 15);
 
     return (

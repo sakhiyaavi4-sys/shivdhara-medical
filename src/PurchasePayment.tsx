@@ -797,7 +797,7 @@ export default function PurchasePayment() {
                 }}>
                   {(() => {
                     const q = accountInput.toLowerCase().trim();
-                    const matches = supplierList.filter(s => !q || s.name.toLowerCase().includes(q) || s.phone.includes(q));
+                    const matches = supplierList.filter(s => !q || (s.name || "").toLowerCase().includes(q) || String(s.phone || "").includes(q));
 
                     if (matches.length === 0) {
                       return <div style={{ padding: "8px 12px", fontSize: "11px", color: "#64748b" }}>No supplier accounts found</div>;

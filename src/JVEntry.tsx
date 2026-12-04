@@ -389,7 +389,7 @@ export default function JVEntry() {
     const filteredVouchers = (overviewSearchQuery.trim() ? jvVouchers.filter(v => 
       String(v.vouNo || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()) ||
       String(v.date || "").includes(overviewSearchQuery) ||
-      (v.rows || []).some((r: any) => r.accountName.toLowerCase().includes(overviewSearchQuery.toLowerCase()))
+      (v.rows || []).some((r: any) => (r.accountName || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()))
     ) : jvVouchers).slice(0, 15);
 
     return (

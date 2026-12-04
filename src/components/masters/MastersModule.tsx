@@ -1199,6 +1199,7 @@ export default function MastersModule({
     setSelectedMasterEntryIds((prev) => prev.filter(x => x !== id));
     if (editingMasterEntryId === id) handleCancelOtherMasterEdit();
     showToast("Entry deleted successfully!");
+  };
 
   return (
           <>
@@ -5433,7 +5434,7 @@ export default function MastersModule({
 
                 // Transfer items to POS salesItems
                 const mappedSalesItems = kitForm.items.map(ki => {
-                  const invMatch = (items || []).find(i => String(i.id) === String(ki.itemId) || i.name.toUpperCase() === ki.itemName.toUpperCase()) || {};
+                  const invMatch = (items || []).find(i => String(i.id) === String(ki.itemId) || String(i.name || "").toUpperCase() === String(ki.itemName || "").toUpperCase()) || {};
                   return {
                     id: uid(),
                     itemId: invMatch.id || ki.itemId || uid(),
@@ -9307,7 +9308,7 @@ export default function MastersModule({
               const catQ = (otherMasterCategorySearch || "").trim().toLowerCase();
               const filteredCats = OTHER_MASTER_CATEGORIES.filter(c => {
                 if (!catQ) return true;
-                return c.code.toLowerCase().includes(catQ) || c.name.toLowerCase().includes(catQ) || c.desc.toLowerCase().includes(catQ);
+                return (c.code || "").toLowerCase().includes(catQ) || (c.name || "").toLowerCase().includes(catQ) || (c.desc || "").toLowerCase().includes(catQ);
               });
 
               // Filter entries by search
@@ -12237,5 +12238,4 @@ export default function MastersModule({
 
           </>
   );
-}
 }

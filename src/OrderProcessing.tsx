@@ -26,7 +26,7 @@ export default function OrderProcessing() {
     setPurchaseOrders(list);
     try {
       localStorage.setItem('store_purchase_orders', JSON.stringify(list));
-    } catch (_) {}
+    } catch (_) { }
   };
 
   // ─── WORKSTATION & ACTIVE ORDER STATE ───
@@ -130,7 +130,7 @@ export default function OrderProcessing() {
       const minLvl = num(item.minimum) || num(item.min) || 5;
       const maxLvl = num(item.maximum) || num(item.max) || 15;
       const curStock = num(item.stock) || 0;
-      
+
       // Auto-suggest order quantity: bring stock up to maximum, or at least minLvl
       const suggestedQty = Math.max(1, maxLvl - curStock);
 
@@ -166,7 +166,7 @@ export default function OrderProcessing() {
     try {
       const orders = JSON.parse(localStorage.getItem('store_customer_orders') || '[]');
       const pendingOrders = orders.filter((o: any) => o.status === "Pending" || o.status === "Ready");
-      
+
       const itemMap: { [key: string]: { item: any, count: number } } = {};
       pendingOrders.forEach((ord: any) => {
         (ord.items || []).forEach((cartItem: any) => {
@@ -270,7 +270,7 @@ export default function OrderProcessing() {
       return;
     }
 
-    const orderNum = activeOrderId ? 
+    const orderNum = activeOrderId ?
       (purchaseOrders.find(o => o.id === activeOrderId)?.orderNo || `PO-${Date.now().toString().slice(-5)}`) :
       `PO-${Date.now().toString().slice(-5)}`;
 
@@ -406,7 +406,7 @@ export default function OrderProcessing() {
   // RENDER: SINGLE CENTER BUTTON (When no order workstation open) — Rule #2 compliant
   // ══════════════════════════════════════════════════════════════════════════════
   if (!showWorkstation) {
-    const filteredOrders = (orderSearchQuery.trim() ? purchaseOrders.filter(o => 
+    const filteredOrders = (orderSearchQuery.trim() ? purchaseOrders.filter(o =>
       String(o.orderNo || "").toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
       String(o.supplierName || "").toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
       String(o.company || "").toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
@@ -454,8 +454,8 @@ export default function OrderProcessing() {
 
           {/* SINGLE CENTER BUTTON */}
           <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
-            <button 
-              onClick={handleNewOrder} 
+            <button
+              onClick={handleNewOrder}
               style={{ ...btn("var(--color-primary)"), padding: "10px 22px", fontSize: "14px", fontWeight: "700", borderRadius: "8px" }}
             >
               ➕ New Order Processing
@@ -490,7 +490,7 @@ export default function OrderProcessing() {
                 </thead>
                 <tbody>
                   {filteredOrders.map(ord => (
-                    <tr 
+                    <tr
                       key={ord.id}
                       onClick={() => handleOpenOrder(ord)}
                       style={{ borderBottom: "1px solid #f1f5f9", cursor: "pointer", transition: "background 0.15s" }}
@@ -532,14 +532,14 @@ export default function OrderProcessing() {
                       </td>
                       <td style={{ padding: "8px 10px", textAlign: "center" }} onClick={e => e.stopPropagation()}>
                         <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
-                          <button 
-                            onClick={() => handleOpenOrder(ord)} 
+                          <button
+                            onClick={() => handleOpenOrder(ord)}
                             style={{ ...btn("var(--color-primary)"), padding: "3px 8px", fontSize: "11px" }}
                           >
                             Open
                           </button>
-                          <button 
-                            onClick={() => handleDeleteOrder(ord.id)} 
+                          <button
+                            onClick={() => handleDeleteOrder(ord.id)}
                             style={{ background: "none", border: "none", cursor: "pointer", color: "#ef4444", padding: "2px" }}
                             title="Delete Order"
                           >
@@ -563,13 +563,13 @@ export default function OrderProcessing() {
   // ══════════════════════════════════════════════════════════════════════════════
   return (
     <div style={{ background: "white", borderRadius: "8px", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-card)", display: "flex", flexDirection: "column", minHeight: "84vh" }}>
-      
+
       {/* ── TOP CONTROLS & FILTER BAR (MATCHES EXACT LAYOUT IN SCREENSHOT PAGE 10) ── */}
       <div style={{ padding: "8px 12px", background: "#f8fafc", borderBottom: "1px solid #cbd5e1", display: "flex", flexDirection: "column", gap: "8px" }}>
-        
+
         {/* Row 1: Left Radio Buttons, Center Selectors, Right Action Buttons */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px" }}>
-          
+
           {/* Left Radio Controls & Filters */}
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "11px", fontWeight: "700", color: "#334155" }}>
@@ -581,8 +581,8 @@ export default function OrderProcessing() {
                 <input type="radio" name="filterMode" checked={filterMode === "all"} onChange={() => { setFilterMode("all"); loadFilteredItems("all"); }} />
                 All
               </label>
-              <button 
-                onClick={() => loadFilteredItems(filterMode)} 
+              <button
+                onClick={() => loadFilteredItems(filterMode)}
                 style={{ ...btn("#f1f5f9", "#0f172a"), padding: "2px 10px", fontSize: "11px", border: "1px solid #cbd5e1" }}
               >
                 Show
@@ -622,7 +622,7 @@ export default function OrderProcessing() {
 
           {/* Middle Selectors: Supplier, Company, Confirm */}
           <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "300px" }}>
-            
+
             {/* Supplier Selector */}
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <span style={{ fontSize: "11px", fontWeight: "700", width: "65px", color: "#1e293b" }}>Supplier:</span>
@@ -677,30 +677,30 @@ export default function OrderProcessing() {
           {/* Right Action Buttons & Toggles (From Screenshot) */}
           <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-end" }}>
             <div style={{ display: "flex", gap: "6px" }}>
-              <button 
-                onClick={() => handleSaveOrder(false)} 
+              <button
+                onClick={() => handleSaveOrder(false)}
                 style={{ ...btn("var(--color-primary)"), padding: "4px 14px", fontSize: "11px", fontWeight: "700" }}
               >
                 Save Order
               </button>
 
               <div style={{ display: "flex", gap: "2px" }}>
-                <button 
-                  onClick={() => setRows(prev => prev.map(r => ({ ...r, confirmed: true })))} 
+                <button
+                  onClick={() => setRows(prev => prev.map(r => ({ ...r, confirmed: true })))}
                   style={{ ...btn("#f1f5f9", "#15803d"), padding: "4px 8px", fontSize: "11px", border: "1px solid #cbd5e1" }}
                   title="Confirm All"
                 >
                   Y
                 </button>
-                <button 
-                  onClick={() => setRows(prev => prev.map(r => ({ ...r, confirmed: false })))} 
+                <button
+                  onClick={() => setRows(prev => prev.map(r => ({ ...r, confirmed: false })))}
                   style={{ ...btn("#f1f5f9", "#dc2626"), padding: "4px 8px", fontSize: "11px", border: "1px solid #cbd5e1" }}
                   title="Unconfirm All"
                 >
                   N
                 </button>
-                <button 
-                  onClick={() => handleSaveOrder(true)} 
+                <button
+                  onClick={() => handleSaveOrder(true)}
                   style={{ ...btn("#f1f5f9", "#334155"), padding: "4px 8px", fontSize: "11px", border: "1px solid #cbd5e1" }}
                   title="Export / File Order"
                 >
@@ -708,8 +708,8 @@ export default function OrderProcessing() {
                 </button>
               </div>
 
-              <button 
-                onClick={() => setShowWorkstation(false)} 
+              <button
+                onClick={() => setShowWorkstation(false)}
                 style={{ ...btn("#dc2626", "white"), padding: "4px 14px", fontSize: "11px", fontWeight: "700" }}
               >
                 Close
@@ -717,8 +717,8 @@ export default function OrderProcessing() {
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "11px", color: "#475569", marginTop: "4px" }}>
-              <button 
-                onClick={() => handlePrint(false)} 
+              <button
+                onClick={() => handlePrint(false)}
                 style={{ ...btn("#f1f5f9", "#0f172a"), padding: "3px 10px", fontSize: "11px", border: "1px solid #cbd5e1" }}
               >
                 Display Order
@@ -772,7 +772,7 @@ export default function OrderProcessing() {
                 const isUnderMin = num(row.stock) <= num(row.min);
 
                 return (
-                  <tr 
+                  <tr
                     key={row.id}
                     style={{
                       background: row.confirmed ? "#f0fdf4" : idx % 2 === 0 ? "white" : "#f8fafc",
@@ -888,26 +888,26 @@ export default function OrderProcessing() {
 
       {/* ── BOTTOM ACTION TOOLBAR & BUTTONS (MATCHES SCREENSHOT PAGE 10 EXACTLY) ── */}
       <div style={{ background: "#f8fafc", borderTop: "2px solid #cbd5e1", padding: "8px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-        
+
         {/* Left Action Buttons Grid (Matches screenshot buttons) */}
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-          
+
           {/* Column 1 */}
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <button 
-              onClick={handleLoadOnlineOrders} 
+            <button
+              onClick={handleLoadOnlineOrders}
               style={{ ...btn("#f1f5f9", "#0f172a"), padding: "4px 10px", fontSize: "11px", border: "1px solid #cbd5e1", minWidth: "90px" }}
             >
               Online Ord
             </button>
-            <button 
-              onClick={handleClearOrder} 
+            <button
+              onClick={handleClearOrder}
               style={{ ...btn("#fee2e2", "#dc2626"), padding: "4px 10px", fontSize: "11px", border: "1px solid #fecaca", minWidth: "90px" }}
             >
               Clear Ord
             </button>
-            <button 
-              onClick={handleReOrder} 
+            <button
+              onClick={handleReOrder}
               style={{ ...btn("#f1f5f9", "#0f172a"), padding: "4px 10px", fontSize: "11px", border: "1px solid #cbd5e1", minWidth: "90px" }}
             >
               ReOrder
@@ -916,20 +916,20 @@ export default function OrderProcessing() {
 
           {/* Column 2 */}
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <button 
-              onClick={handleAutoOrder} 
+            <button
+              onClick={handleAutoOrder}
               style={{ ...btn("var(--color-primary)"), padding: "4px 10px", fontSize: "11px", fontWeight: "700", minWidth: "95px" }}
             >
               Auto Order
             </button>
-            <button 
-              onClick={() => handlePrint(true)} 
+            <button
+              onClick={() => handlePrint(true)}
               style={{ ...btn("#f1f5f9", "#0f172a"), padding: "4px 10px", fontSize: "11px", border: "1px solid #cbd5e1", minWidth: "95px" }}
             >
               Print Conf
             </button>
-            <button 
-              onClick={() => handlePrint(false)} 
+            <button
+              onClick={() => handlePrint(false)}
               style={{ ...btn("#f1f5f9", "#0f172a"), padding: "4px 10px", fontSize: "11px", border: "1px solid #cbd5e1", minWidth: "95px" }}
             >
               Print Select
@@ -938,20 +938,20 @@ export default function OrderProcessing() {
 
           {/* Column 3 */}
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <button 
-              onClick={() => setRows(prev => prev.map(r => ({ ...r, confirmed: true })))} 
+            <button
+              onClick={() => setRows(prev => prev.map(r => ({ ...r, confirmed: true })))}
               style={{ ...btn("#f1f5f9", "#0f172a"), padding: "4px 10px", fontSize: "11px", border: "1px solid #cbd5e1", minWidth: "100px" }}
             >
               Confirm Show
             </button>
-            <button 
-              onClick={() => handleSaveOrder(false)} 
+            <button
+              onClick={() => handleSaveOrder(false)}
               style={{ ...btn("#f1f5f9", "#15803d"), padding: "4px 10px", fontSize: "11px", fontWeight: "700", border: "1px solid #bbf7d0", minWidth: "100px" }}
             >
               Save Order
             </button>
-            <button 
-              onClick={() => handleSaveOrder(true)} 
+            <button
+              onClick={() => handleSaveOrder(true)}
               style={{ ...btn("#f1f5f9", "#b45309"), padding: "4px 10px", fontSize: "11px", border: "1px solid #fde68a", minWidth: "100px" }}
             >
               Save Memo

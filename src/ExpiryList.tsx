@@ -75,13 +75,18 @@ export default function ExpiryList() {
       if (parts.length === 2) {
         const month = parseInt(parts[0], 10) - 1;
         let year = parseInt(parts[1], 10);
+        if (isNaN(month) || isNaN(year)) return null;
         if (year < 100) year += 2000;
-        return new Date(year, month + 1, 0); // end of month
+        const dt = new Date(year, month + 1, 0); // end of month
+        return isNaN(dt.getTime()) ? null : dt;
       }
     } else if (str.includes('-')) {
       const parts = str.split('-');
       if (parts.length === 3) {
-        return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, d = parseInt(parts[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+        const dt = new Date(y, m, d);
+        return isNaN(dt.getTime()) ? null : dt;
       }
     }
     return null;
@@ -187,17 +192,17 @@ export default function ExpiryList() {
     // Apply Supplier Filter
     let filtered = compiledRows;
     if (selectedSupplier && !allSupp) {
-      filtered = filtered.filter(r => r.supp.toLowerCase() === selectedSupplier.toLowerCase());
+      filtered = filtered.filter(r => (r.supp || "").toLowerCase() === selectedSupplier.toLowerCase());
     }
 
     // Apply Company Filter
     if (selectedCompany) {
-      filtered = filtered.filter(r => r.comp.toLowerCase() === selectedCompany.toLowerCase());
+      filtered = filtered.filter(r => (r.comp || "").toLowerCase() === selectedCompany.toLowerCase());
     }
 
     // Apply Category Filter
     if (selectedCategory) {
-      filtered = filtered.filter(r => r.cate.toLowerCase() === selectedCategory.toLowerCase());
+      filtered = filtered.filter(r => (r.cate || "").toLowerCase() === selectedCategory.toLowerCase());
     }
 
     // Sort by Expiry Date ascending (oldest/expired first)

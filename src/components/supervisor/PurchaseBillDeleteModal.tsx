@@ -99,9 +99,9 @@ export default function PurchaseBillDeleteModal({ isOpen, onClose }: PurchaseBil
 
             if (pbdSearchQuery.trim()) {
               const q = pbdSearchQuery.toLowerCase();
-              const matchBill = b._billNo.toLowerCase().includes(q);
-              const matchEnt = b._entNo.toLowerCase().includes(q);
-              const matchSupp = b._supplierName.toLowerCase().includes(q);
+              const matchBill = String(b._billNo || "").toLowerCase().includes(q);
+              const matchEnt = String(b._entNo || "").toLowerCase().includes(q);
+              const matchSupp = String(b._supplierName || "").toLowerCase().includes(q);
               if (!matchBill && !matchEnt && !matchSupp) return false;
             }
 

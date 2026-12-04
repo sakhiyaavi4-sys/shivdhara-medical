@@ -427,7 +427,7 @@ export default function CashEntry() {
     const filteredVouchers = (overviewSearchQuery.trim() ? cashVouchers.filter(v => 
       String(v.vchNo || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()) ||
       String(v.date || "").includes(overviewSearchQuery) ||
-      (v.rows || []).some((r: any) => r.accountName.toLowerCase().includes(overviewSearchQuery.toLowerCase()))
+      (v.rows || []).some((r: any) => (r.accountName || "").toLowerCase().includes(overviewSearchQuery.toLowerCase()))
     ) : cashVouchers).slice(0, 15);
 
     return (

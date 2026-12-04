@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import crypto from 'crypto';
 import { initDatabase } from './init-db.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -153,8 +154,8 @@ app.get('/api/purchase-challans', async (req, res) => {
     res.json(rows.map(r => ({
       ...r,
       items: typeof r.items === 'string' ? JSON.parse(r.items) : (r.items || []),
-      challanDate: r.challan_date ? new Date(r.challan_date).toISOString().split('T')[0] : '',
-      entryDate: r.entry_date ? new Date(r.entry_date).toISOString().split('T')[0] : '',
+      challanDate: r.challan_date && !isNaN(new Date(r.challan_date).getTime()) ? new Date(r.challan_date).toISOString().split('T')[0] : '',
+      entryDate: r.entry_date && !isNaN(new Date(r.entry_date).getTime()) ? new Date(r.entry_date).toISOString().split('T')[0] : '',
       entryNo: r.entry_no,
       challanNo: r.challan_no,
       partyName: r.party_name,
@@ -928,7 +929,7 @@ app.get('/api/bundle-offers', async (req, res) => {
 app.post('/api/bundle-offers', async (req, res) => {
   const { id, name, itemNames, discountPct, active } = req.body;
   try {
-    const offerId = id || require('crypto').randomUUID();
+    const offerId = id || crypto.randomUUID();
     const sql = `
       INSERT INTO bundle_offers (id, name, item_names, discount_pct, active) 
       VALUES (?, ?, ?, ?, ?) 

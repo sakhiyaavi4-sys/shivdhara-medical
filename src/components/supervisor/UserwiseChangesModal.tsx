@@ -339,7 +339,7 @@ export default function UserwiseChangesModal({ onClose }: UserwiseChangesModalPr
                               let parsedDetails = log.details;
                               try {
                                 const obj = JSON.parse(log.details);
-                                if (typeof obj === 'object') {
+                                if (obj && typeof obj === 'object') {
                                   parsedDetails = Object.entries(obj).map(([k, v]) => `${k}: ${v}`).join(" | ");
                                 }
                               } catch (_) {}

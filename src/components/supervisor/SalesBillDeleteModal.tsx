@@ -94,8 +94,8 @@ export default function SalesBillDeleteModal({ isOpen, onClose }: SalesBillDelet
 
             if (sbdSearchQuery.trim()) {
               const q = sbdSearchQuery.toLowerCase();
-              const matchNo = b._billNo.toLowerCase().includes(q);
-              const matchCust = b._customerName.toLowerCase().includes(q);
+              const matchNo = String(b._billNo || "").toLowerCase().includes(q);
+              const matchCust = String(b._customerName || "").toLowerCase().includes(q);
               if (!matchNo && !matchCust) return false;
             }
 

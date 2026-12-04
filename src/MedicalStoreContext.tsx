@@ -40,6 +40,12 @@ export const MENU_RIGHTS_LIST = [
 // ═══════════════════════════════════════════════════
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+export const safeDateISO = (v, fallback = today()) => {
+  if (!v) return fallback;
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return fallback;
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
 export const nowStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0"); };
 export const fmt = (n, d = 2) => (parseFloat(n) || 0).toFixed(d);
 export const num = (v) => parseFloat(v) || 0;
@@ -261,7 +267,7 @@ export function MedicalStoreProvider({ children }) {
   const [purchaseChallans, setPurchaseChallans] = useState((() => { try { return JSON.parse(localStorage.getItem('store_purchase_challans') || 'null') || []; } catch (_) { return []; } })());
   const savePurchaseChallans = async (l, newChallan?: any, deletedId?: string) => {
     setPurchaseChallans(l);
-    localStorage.setItem('store_purchase_challans', JSON.stringify(l));
+    try { localStorage.setItem('store_purchase_challans', JSON.stringify(l)); } catch (_) {}
     // Persist the new challan to MySQL if provided
     if (newChallan) {
       try {
@@ -683,8 +689,8 @@ export function MedicalStoreProvider({ children }) {
       if (pbData && Array.isArray(pbData)) {
         const mapped = pbData.map(dp => ({
           id: dp.id, entryNo: dp.entry_no, partyName: dp.party_name, supplierId: dp.supplier_id,
-          billNo: dp.bill_no, billDate: dp.bill_date ? (new Date(dp.bill_date)).getFullYear() + '-' + String((new Date(dp.bill_date)).getMonth() + 1).padStart(2, '0') + '-' + String((new Date(dp.bill_date)).getDate()).padStart(2, '0') : '',
-          entryDate: dp.entry_date ? (new Date(dp.entry_date)).getFullYear() + '-' + String((new Date(dp.entry_date)).getMonth() + 1).padStart(2, '0') + '-' + String((new Date(dp.entry_date)).getDate()).padStart(2, '0') : '',
+          billNo: dp.bill_no, billDate: safeDateISO(dp.bill_date, ''),
+          entryDate: safeDateISO(dp.entry_date, ''),
           taxType: dp.tax_type, paymentMode: dp.payment_mode, remarks: dp.remarks,
           subtotal: dp.subtotal, totalGst: dp.total_gst, totalDisc: dp.total_disc,
           total: dp.total_amount, netAmount: dp.total_amount, status: dp.status, items: dp.items || [], createdAt: dp.created_at || dp.entry_date || dp.bill_date
@@ -755,7 +761,7 @@ export function MedicalStoreProvider({ children }) {
       const pcData = await safeFetchJson(`${API_BASE}/purchase-challans`);
       if (pcData && Array.isArray(pcData)) {
         setPurchaseChallans(pcData);
-        localStorage.setItem('store_purchase_challans', JSON.stringify(pcData));
+        try { localStorage.setItem('store_purchase_challans', JSON.stringify(pcData)); } catch (_) {}
       }
     } catch (error) {
       console.error('loadAll error:', error);
@@ -833,7 +839,7 @@ export function MedicalStoreProvider({ children }) {
       }
       if (e.altKey && currentUser?.role === "owner") {
         const altMap = { h: "home", i: "inventory", p: "purchase", s: "sales_pos", t: "payments", r: "reports", m: "masters" };
-        const sec = altMap[e.key.toLowerCase()];
+        const sec = altMap[(e.key || "").toLowerCase()];
         if (sec) { e.preventDefault(); setActiveSection(sec); setOwnerSubTab(""); }
       }
     };
@@ -851,7 +857,7 @@ export function MedicalStoreProvider({ children }) {
         if (showPurchaseForm) { setShowPurchaseForm(false); return; } if (showSalesForm) { setShowSalesForm(false); return; } if (showItemForm) { setShowItemForm(false); setEditingItem(null); return; } if (showPaymentForm) { setShowPaymentForm(false); return; } if (showSupplierForm) { setShowSupplierForm(false); return; } if (showCart) { setShowCart(false); return; } if (quickStockItem) { setQuickStockItem(null); return; }
         return;
       }
-      if (e.altKey && !e.ctrlKey && e.key.toLowerCase() === "n") {
+      if (e.altKey && !e.ctrlKey && (e.key || "").toLowerCase() === "n") {
         e.preventDefault();
         if (activeSection === "purchase") {
           openPurchaseForm();
@@ -875,7 +881,7 @@ export function MedicalStoreProvider({ children }) {
       if (isTyping) return;
       if (!currentUser || currentUser.role !== "owner") return;
       if (e.altKey && !e.ctrlKey) {
-        switch (e.key.toLowerCase()) {
+        switch ((e.key || "").toLowerCase()) {
           case "h": e.preventDefault(); setActiveSection("home"); setOwnerSubTab(""); break;
           case "i": e.preventDefault(); setActiveSection("inventory"); setOwnerSubTab(""); break;
           case "p": e.preventDefault(); setActiveSection("purchase"); setOwnerSubTab(""); openPurchaseForm(); break;
@@ -888,7 +894,7 @@ export function MedicalStoreProvider({ children }) {
         return;
       }
       if (e.ctrlKey && !e.altKey) {
-        switch (e.key.toLowerCase()) {
+        switch ((e.key || "").toLowerCase()) {
           case "n": e.preventDefault(); setActiveSection("sales_pos"); setOwnerSubTab(""); setTimeout(() => openSalesForm(false), 50); break;
           case "b": e.preventDefault(); setActiveSection("purchase"); setOwnerSubTab(""); setTimeout(() => openPurchaseForm(), 50); break;
           case "q": e.preventDefault(); setActiveSection("payments"); setOwnerSubTab(""); setTimeout(() => openPaymentForm("payment"), 50); break;
@@ -928,10 +934,10 @@ export function MedicalStoreProvider({ children }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password, pharmacyName })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success) {
-        setCurrentUser(data.user); localStorage.setItem("store_currentUser", JSON.stringify(data.user));
+        setCurrentUser(data.user); try { localStorage.setItem("store_currentUser", JSON.stringify(data.user)); } catch (_) {}
         setActiveSection("home");
         showToast("System Setup Successful! Welcome.");
       } else {
@@ -952,10 +958,10 @@ export function MedicalStoreProvider({ children }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success) {
-        setCurrentUser(data.user); localStorage.setItem("store_currentUser", JSON.stringify(data.user));
+        setCurrentUser(data.user); try { localStorage.setItem("store_currentUser", JSON.stringify(data.user)); } catch (_) {}
         setSessionPassword(password);
         setActiveSection("home");
         showToast("Logged in successfully");
@@ -967,7 +973,7 @@ export function MedicalStoreProvider({ children }) {
       const localUser = (() => { try { return JSON.parse(localStorage.getItem("store_currentUser") || 'null'); } catch (_) { return null; } })();
       const fallbackUser = localUser || { id: "owner-offline", name: "Store Owner", email, role: "owner", pharmacyName: "Shiv Dhara Medical Store" };
       setCurrentUser(fallbackUser);
-      localStorage.setItem("store_currentUser", JSON.stringify(fallbackUser));
+      try { localStorage.setItem("store_currentUser", JSON.stringify(fallbackUser)); } catch (_) {}
       setActiveSection("home");
       showToast("Logged in (Offline Mode)");
     }
@@ -979,7 +985,7 @@ export function MedicalStoreProvider({ children }) {
     setActiveSection("home");
     setAuthStatus("loading");
     fetch(`${API_BASE}/system/status`)
-      .then(r => r.json())
+      .then(r => r.ok ? r.json().catch(() => ({ isSetupComplete: true })) : { isSetupComplete: true })
       .then(d => setAuthStatus(d.isSetupComplete ? 'login' : 'setup'))
       .catch(() => setAuthStatus('setup'));
   };
@@ -1100,7 +1106,7 @@ export function MedicalStoreProvider({ children }) {
         loadAll(); // Re-fetch from DB
         showToast(editingItem ? "Item updated!" : "Item added!");
       } else {
-        const errData = res ? await res.json() : {};
+        const errData = res ? await res.json().catch(() => ({})) : {};
         console.error('Save item failed:', errData);
         // Fallback to local
         const newList = editingItem ? items.map(i => i.id === editingItem.id ? { ...i, ...parsed } : i) : [...items, { id: uid(), ...parsed, createdAt: nowStr() }];
@@ -1201,8 +1207,8 @@ export function MedicalStoreProvider({ children }) {
         partyName: existingBill.partyName || "",
         supplierId: existingBill.supplierId || "",
         billNo: existingBill.billNo || "",
-        billDate: existingBill.billDate ? new Date(existingBill.billDate).toISOString().split('T')[0] : today(),
-        entryDate: existingBill.entryDate ? new Date(existingBill.entryDate).toISOString().split('T')[0] : today(),
+        billDate: safeDateISO(existingBill.billDate, today()),
+        entryDate: safeDateISO(existingBill.entryDate, today()),
         taxType: existingBill.taxType || "exclusive",
         paymentMode: existingBill.paymentMode || "cash",
         taxZone: existingBill.taxZone || "sgst_ugst",
@@ -1778,7 +1784,15 @@ export function MedicalStoreProvider({ children }) {
   const handleDeleteCustomer = async (id) => {
     showConfirm("Delete this customer?", async () => {
       try { await fetch(`${API_BASE}/customers/${id}`, { method: 'DELETE' }); } catch (e) { }
-      const ln = customers.filter(x => x.id !== id); setCustomers(ln); save("store_customers", ln);
+      if (Array.isArray(customers)) {
+        const ln = customers.filter(x => x.id !== id); setCustomers(ln); save("store_customers", ln);
+      } else if (customers && typeof customers === "object") {
+        const nextMap = { ...customers };
+        Object.keys(nextMap).forEach(k => {
+          if (k === id || nextMap[k]?.id === id) delete nextMap[k];
+        });
+        setCustomers(nextMap); save("store_customers", nextMap);
+      }
       showToast("Customer deleted");
     });
   };
@@ -1935,7 +1949,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // KHATA / UDHAR HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveKhata = (l) => { setKhataEntries(l); localStorage.setItem('store_khata', JSON.stringify(l)); };
+  const saveKhata = (l) => { setKhataEntries(l); save('store_khata', l); };
 
   const handleSaveKhata = async (form) => {
     if (!form.customerName || !form.amount) { showToast("Customer name and amount required", "error"); return; }
@@ -2013,7 +2027,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // ADVANCE DEPOSIT HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveAdvances = (l) => { setAdvanceDeposits(l); localStorage.setItem('store_advances', JSON.stringify(l)); };
+  const saveAdvances = (l) => { setAdvanceDeposits(l); save('store_advances', l); };
 
   const handleSaveAdvance = async () => {
     if (!advanceForm.customerName || !advanceForm.amount) { showToast("Customer name and amount required", "error"); return; }
@@ -2056,7 +2070,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // BUNDLE OFFER HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveBundleOffers = (l) => { setBundleOffers(l); localStorage.setItem('store_offers', JSON.stringify(l)); };
+  const saveBundleOffers = (l) => { setBundleOffers(l); save('store_offers', l); };
 
   const handleSaveOffer = async () => {
     if (!offerForm.name || !offerForm.itemNames || !offerForm.discountPct) { showToast("Offer name, items, discount required", "error"); return; }
@@ -2092,7 +2106,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // LOYALTY POINTS HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveLoyalty = (d) => { setLoyaltyData(d); localStorage.setItem('store_loyalty', JSON.stringify(d)); };
+  const saveLoyalty = (d) => { setLoyaltyData(d); save('store_loyalty', d); };
 
   const getCustomerPoints = (email) => { if (!email) return 0; return num((loyaltyData[email.toUpperCase()] || {}).points || 0); };
 
@@ -2124,7 +2138,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // HEALTH CARD HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveHealthCards = (d) => { setHealthCards(d); localStorage.setItem('store_health_cards', JSON.stringify(d)); };
+  const saveHealthCards = (d) => { setHealthCards(d); save('store_health_cards', d); };
 
   const handleSaveHealthCard = (email, form) => {
     const key = (email || "").toUpperCase();
@@ -2139,7 +2153,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // MEDICINE REMINDER HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveReminders = (l) => { setReminders(l); localStorage.setItem('store_reminders', JSON.stringify(l)); };
+  const saveReminders = (l) => { setReminders(l); save('store_reminders', l); };
 
   const handleSaveReminder = async (email) => {
     if (!reminderForm.medicineName) { showToast("Medicine name required", "error"); return; }
@@ -2184,7 +2198,7 @@ export function MedicalStoreProvider({ children }) {
   // ═══════════════════════════════════════════════════
   // FAMILY MEMBERS HANDLERS
   // ═══════════════════════════════════════════════════
-  const saveFamilyMembers = (d) => { setFamilyMembers(d); localStorage.setItem('store_family', JSON.stringify(d)); };
+  const saveFamilyMembers = (d) => { setFamilyMembers(d); save('store_family', d); };
 
   const handleSaveFamilyMember = (email) => {
     if (!familyForm.name || !familyForm.relation) { showToast("Name and relation required", "error"); return; }
@@ -2402,7 +2416,7 @@ export function MedicalStoreProvider({ children }) {
   };
   // Backup password stored in localStorage - user sets their own
   const getBackupPassword = () => localStorage.getItem("store_backup_pass") || null;
-  const setStoredBackupPassword = (p) => localStorage.setItem("store_backup_pass", p);
+  const setStoredBackupPassword = (p) => { try { localStorage.setItem("store_backup_pass", p); } catch (_) {} };
 
   const [showBackupPassModal, setShowBackupPassModal] = useState(false);
   const [backupPassInput, setBackupPassInput] = useState("");
@@ -2468,7 +2482,7 @@ export function MedicalStoreProvider({ children }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: currentUser?.id, oldPassword: forgotOldPass, newPassword: forgotNewPass })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setBackupPassError("❌ " + (data.error || "Password change failed!"));
@@ -2877,7 +2891,7 @@ Rules:
   // ═══════════════════════════════════════════════════
   const [prItems, setPrItems] = useState([{ itemId: "", itemName: "", batchNo: "", qty: "1", rate: "", gst: "0", amount: 0 }]);
 
-  const savePurchaseReturns = (l) => { setPurchaseReturns(l); localStorage.setItem('store_purchase_returns', JSON.stringify(l)); };
+  const savePurchaseReturns = (l) => { setPurchaseReturns(l); save('store_purchase_returns', l); };
 
   const handleSavePurchaseReturn = async () => {
     const partyName = purchaseReturnForm.partyName || purchaseReturnForm.supplierName;
@@ -3028,7 +3042,7 @@ Rules:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_name: currentUser?.name || 'Admin' })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.success) {
         showToast(`✅ Database auto-backed up to ${data.filename}`, "success");
       } else {
@@ -3385,7 +3399,7 @@ ${renderedPages}
         supplierName: bill.partyName || bill.supplierName || "",
         partyName: bill.partyName || bill.supplierName || "",
         refBillNo: bill.billNo || bill.refBillNo || bill.entryNo || "",
-        billDate: bill.billDate ? new Date(bill.billDate).toISOString().split('T')[0] : today(),
+        billDate: safeDateISO(bill.billDate, today()),
         billType: bill.billType || bill.taxType || "TAX",
         taxZone: bill.taxZone || "sgst_ugst",
         reason: bill.reason || "Expired",
@@ -3470,7 +3484,7 @@ ${renderedPages}
 
   useEffect(() => {
     const handleGlobalCtrlS = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      if ((e.ctrlKey || e.metaKey) && (e.key || "").toLowerCase() === "s") {
         e.preventDefault();
         e.stopPropagation();
         const s = saveStateRef.current;
